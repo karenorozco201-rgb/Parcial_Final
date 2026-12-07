@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo para demostración temporal con datos ficticios. Retirar después.
+    match /Equipos/{id} { allow read: if true; }
+    match /Prestamos/{id} {
+      allow create: if request.resource.data.keys().hasAll(['equiposId','equipoNombre','nombreEstudiante','codigoEstudiante','fecha'])
+        && request.resource.data.keys().hasOnly(['equiposId','equipoNombre','nombreEstudiante','codigoEstudiante','fecha'])
+        && request.resource.data.equiposId is string
+        && request.resource.data.equipoNombre is string
+        && request.resource.data.nombreEstudiante is string
+        && request.resource.data.nombreEstudiante.size() > 0
+        && request.resource.data.nombreEstudiante.size() <= 120
+        && request.resource.data.codigoEstudiante is string
+        && request.resource.data.codigoEstudiante.size() > 0
+        && request.resource.data.codigoEstudiante.size() <= 40
+        && request.resource.data.fecha == request.time
+        && exists(/databases/$(database)/documents/Equipos/$(request.resource.data.equiposId))
+        && get(/databases/$(database)/documents/Equipos/$(request.resource.data.equiposId)).data.nombre == request.resource.data.equipoNombre
+        && get(/databases/$(database)/documents/Equipos/$(request.resource.data.equiposId)).data.estado == 'Disponible';
+    }
+  }
+}
